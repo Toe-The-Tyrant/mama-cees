@@ -163,3 +163,20 @@ describe('redesign: chrome', () => {
     expect(c).toContain('prefers-reduced-motion');
   });
 });
+
+describe('redesign: home', () => {
+  it('rotating headline lists the main products with images', () => {
+    const html = read('index.html');
+    const m = html.match(/data-words="([^"]+)"/);
+    expect(m).toBeTruthy();
+    const words = JSON.parse(m![1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
+    expect(words.map((w: any) => w.name)).toEqual(['Cement', 'Upholstery leather', 'Upholstery fabric', 'Foam', 'Chair casters', 'Glue']);
+    for (const w of words) expect(w.img).toMatch(/^\/mama-cees\/_astro\//);
+  });
+  it('shows the product count and Add buttons on main items', () => {
+    const html = read('index.html');
+    // +1 for the temporary no-photo product the test build adds
+    expect(html).toMatch(new RegExp(`<b[^>]*>${productSlugs.length + 1}</b>`));
+    for (const s of ['cement', 'foam', 'glue']) expect(html).toContain(`data-slug="${s}"`);
+  });
+});

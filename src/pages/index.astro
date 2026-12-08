@@ -1,93 +1,169 @@
 ---
 import { getCollection } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import ContactButtons from '../components/ContactButtons.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Icon from '../components/Icon.astro';
 import { getShop } from '../lib/shop';
 import { CATEGORIES } from '../lib/categories';
 import { withBase } from '../lib/url';
+import { telUrl, displayPhone, whatsappUrl } from '../lib/contact';
 
 const shop = getShop();
 const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
 const main = products.filter((p) => p.data.main);
-const byCategory = CATEGORIES.map((c) => ({ ...c, items: products.filter((p) => p.data.category === c.slug) }))
-  .filter((c) => c.items.length > 0);
+const words = await Promise.all(
+  main.filter((p) => p.data.image).map(async (p) => ({
+    name: p.data.name,
+    img: (await getImage({ src: p.data.image!, width: 418, format: 'webp' })).src,
+  })),
+);
+const first = main.find((p) => p.data.image);
+const cats = CATEGORIES.map((c) => {
+  const items = products.filter((p) => p.data.category === c.slug);
+  return { ...c, count: items.length, image: items.find((p) => p.data.image)?.data.image };
+}).filter((c) => c.count > 0);
 ---
 <Base
   title={`${shop.name} | Building materials, upholstery supplies and tools in ${shop.town}`}
-  description={`${shop.name} sells cement, roofing sheets, plywood, foam, upholstery leather and fabric, locks and tools at ${shop.location}, ${shop.town}. Call or WhatsApp to order.`}
+  description={`${shop.name} sells cement, roofing sheets, plywood, foam, upholstery leather and fabric, locks and tools at ${shop.location}, ${shop.town}. Pick your items and order on WhatsApp.`}
 >
   <section class="hero">
-    <div class="zinc"></div>
-    <div class="wrap">
-      <div class="board">
-        <h1>{shop.name}</h1>
-        <p class="tag">{shop.tagline}</p>
+    <div class="wrap hg">
+      <div>
+        <p class="eyebrow intro" style="--d:0">{shop.location}, {shop.town}</p>
+        <h1 class="intro" style="--d:1">
+          We've got your<br />
+          <span class="rot" aria-live="off"><span data-word>{words[0]?.name.toLowerCase() ?? 'supplies'}</span></span>
+        </h1>
+        <p class="lede intro" style="--d:2">
+          {shop.tagline}. Add what you need to your list and send it straight to us on WhatsApp.
+        </p>
+        <div class="btn-row intro" style="--d:3">
+          <a class="btn btn-dark" href={withBase('products/')}>Browse products <Icon name="arrow" /></a>
+          <a class="btn btn-call" href={telUrl(shop.phone)}><Icon name="phone" />{displayPhone(shop.phone)}</a>
+        </div>
       </div>
-      <div class="info">
-        <p><Icon name="pin" /><span>At <strong>{shop.location}</strong>, {shop.town}</span></p>
-        <p><Icon name="clock" /><span>Open {shop.hoursText}</span></p>
+      <div class="stage intro" style="--d:2" data-words={JSON.stringify(words)}>
+        <div class="blob"></div>
+        {first?.data.image && (
+          <Image data-pic src={first.data.image} alt="" widths={[320, 418]} sizes="(min-width: 800px) 360px, 60vw" loading="eager" />
+        )}
       </div>
-      <ContactButtons />
+    </div>
+    <div class="wrap stats">
+      <div class="reveal"><b>{products.length}</b><span>items to choose from</span></div>
+      <div class="reveal"><b>6 days</b><span>open every week</span></div>
+      <div class="reveal"><b>1 tap</b><span>to order on WhatsApp</span></div>
     </div>
   </section>
 
   <section class="section">
     <div class="wrap">
-      <h2>Most asked for</h2>
+      <div class="sec-h reveal">
+        <h2>Most asked for</h2>
+        <a class="more" href={withBase('products/')}>See all <Icon name="arrow" /></a>
+      </div>
       <ul class="grid">
-        {main.map((p, i) => <ProductCard product={p} eager={i < 4} />)}
+        {main.map((p, i) => <ProductCard product={p} eager={i < 2} />)}
       </ul>
     </div>
   </section>
 
-  <section class="section all">
+  <section class="section cats-s">
     <div class="wrap">
-      <h2>Everything we sell</h2>
+      <div class="sec-h reveal"><h2>Shop by category</h2></div>
       <ul class="cats">
-        {byCategory.map((c) => (
-          <li>
+        {cats.map((c) => (
+          <li class="reveal">
             <a href={withBase(`products/category/${c.slug}/`)}>
-              <h3>{c.label}</h3>
-              <p>{c.items.map((p) => p.data.name).join(', ')}</p>
+              <span class="cl">{c.label}</span>
+              <span class="cn">{c.count} {c.count === 1 ? 'item' : 'items'}</span>
+              {c.image && <Image src={c.image} alt="" width={200} />}
             </a>
           </li>
         ))}
       </ul>
-      <p class="more"><a class="btn btn-ghost" href={withBase('products/')}>See all products</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="band reveal">
+        <div>
+          <h2>Not sure what you need?</h2>
+          <p>Send us a message or a photo of the job. We'll tell you what to get and what it costs.</p>
+        </div>
+        <a class="btn btn-wa" href={whatsappUrl(shop.phone, shop.name)} rel="noopener" target="_blank"><Icon name="whatsapp" />Chat on WhatsApp</a>
+      </div>
     </div>
   </section>
 </Base>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-words]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (stage && !reduce) {
+    const words: { name: string; img: string }[] = JSON.parse(stage.dataset.words || '[]');
+    const pic = stage.querySelector<HTMLImageElement>('[data-pic]');
+    words.forEach((w) => { const i = new Image(); i.src = w.img; });
+    let i = 0;
+    if (words.length > 1) setInterval(() => {
+      i = (i + 1) % words.length;
+      const old = document.querySelector('[data-word]')!;
+      const next = old.cloneNode() as HTMLElement;
+      next.textContent = words[i].name.toLowerCase();
+      old.replaceWith(next);
+      if (pic) {
+        pic.classList.add('swap');
+        setTimeout(() => { pic.removeAttribute('srcset'); pic.src = words[i].img; pic.classList.remove('swap'); }, 300);
+      }
+    }, 2400);
+  }
+</script>
+
 <style>
-  .hero { background: var(--zinc-light); padding-bottom: 2rem; }
-  .board {
-    margin-top: 1.5rem;
-    background: var(--sign-yellow);
-    border: 6px solid var(--paint-blue);
-    outline: 3px solid var(--sign-yellow);
-    outline-offset: -12px;
-    border-radius: 4px;
-    padding: clamp(1.25rem, 5vw, 2.5rem) clamp(1rem, 5vw, 2.5rem);
-    color: var(--paint-blue);
-    text-align: center;
+  .hero { padding: clamp(2rem, 6vw, 4rem) 0 1rem; }
+  .hg { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem; align-items: center; }
+  @media (max-width: 800px) { .hg { grid-template-columns: 1fr; } .stage { max-width: 22rem; margin-inline: auto; } }
+  h1 { font-size: clamp(2.5rem, 6.4vw, 4.6rem); line-height: 1.02; letter-spacing: -0.045em; margin: 0.4rem 0 1rem; }
+  .rot { color: var(--coral); display: inline-block; min-height: 1.05em; }
+  .rot :global([data-word]) { display: inline-block; animation: wordin 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+  @keyframes wordin { from { opacity: 0; transform: translateY(60%) rotate(4deg); } }
+  .lede { max-width: 31rem; margin-bottom: 1.6rem; }
+  .stage { position: relative; aspect-ratio: 1; display: grid; place-items: center; width: 100%; }
+  .stage :global(img) {
+    position: relative; width: 64%; background: #fff; border-radius: 28px; padding: 14px;
+    box-shadow: 0 30px 60px -25px rgba(16, 33, 63, 0.5); transition: opacity 0.3s, transform 0.3s;
   }
-  .board h1 {
-    font-size: clamp(3.25rem, 17vw, 8.5rem);
-    font-weight: 900; font-stretch: 62%;
-    line-height: 0.9; letter-spacing: -0.01em; text-transform: uppercase;
-    margin: 0;
+  .stage :global(img.swap) { opacity: 0; transform: scale(0.9) rotate(-4deg); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); margin-top: 1.5rem; }
+  .stats div { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1rem 1.1rem; }
+  .stats b { display: block; font-size: clamp(1.3rem, 3vw, 1.7rem); letter-spacing: -0.03em; }
+  .stats span { color: var(--muted); font-size: 0.85rem; }
+  @media (max-width: 520px) { .stats span { font-size: 0.75rem; } }
+  .sec-h { display: flex; justify-content: space-between; align-items: end; gap: 1rem; margin-bottom: 1.25rem; }
+  .sec-h h2 { margin: 0; }
+  .more { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; text-decoration: none; color: var(--coral); }
+  .more :global(svg) { width: 1.1em; height: 1.1em; transition: transform 0.2s; }
+  .more:hover :global(svg) { transform: translateX(4px); }
+  .cats-s { background: var(--surface); border-block: 1px solid var(--line); }
+  .cats { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  .cats a {
+    position: relative; display: block; height: 9.5rem; padding: 1.1rem; overflow: hidden; border-radius: var(--radius);
+    background: var(--field); color: var(--ink); text-decoration: none; transition: background-color 0.25s;
   }
-  .tag { margin: 0.75rem auto 0; font-size: var(--step-1); font-weight: 700; font-stretch: 85%; max-width: none; }
-  .info { margin: 1.25rem 0; display: grid; gap: 0.4rem; }
-  .info p { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0; }
-  .info :global(svg) { width: 1.3rem; height: 1.3rem; color: var(--paint-blue); flex: none; margin-top: 0.15rem; }
-  .all { background: #fff; border-top: 1px solid var(--zinc-light); }
-  .cats { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 2rem; }
-  .cats li { border-top: 2px solid var(--ink); }
-  .cats a { display: block; padding: 0.9rem 0 1rem; text-decoration: none; color: var(--ink); }
-  .cats h3 { margin: 0 0 0.25rem; color: var(--paint-blue); }
-  .cats a:hover h3 { text-decoration: underline; }
-  .cats p { margin: 0; color: var(--muted); font-size: var(--step--1); }
-  .more { margin-top: 1.5rem; }
+  .cats li:nth-child(4n + 1) a { background: #fde8e4; }
+  .cats li:nth-child(4n + 3) a { background: #e6ebf5; }
+  .cats a:hover { background: #ffd9d3; }
+  .cl { display: block; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; max-width: 60%; line-height: 1.2; }
+  .cn { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 0.25rem; }
+  .cats :global(img) { position: absolute; right: -4%; bottom: -10%; width: 48%; mix-blend-mode: multiply; transition: transform 0.5s var(--ease-out); }
+  .cats a:hover :global(img) { transform: scale(1.08) rotate(-3deg); }
+  .band {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem;
+    background: var(--navy); color: #fff; border-radius: 28px; padding: clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .band h2 { color: #fff; margin-bottom: 0.4rem; }
+  .band p { color: #c9d1e0; margin: 0; }
 </style>

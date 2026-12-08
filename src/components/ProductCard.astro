@@ -1,30 +1,42 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import AddButton from './AddButton.astro';
 import { withBase } from '../lib/url';
 interface Props { product: CollectionEntry<'products'>; eager?: boolean }
 const { product, eager = false } = Astro.props;
-const { name, image } = product.data;
+const { name, image, description, options } = product.data;
+const href = withBase(`products/${product.id}/`);
 ---
-<li class="card">
-  <a href={withBase(`products/${product.id}/`)}>
+<li class="card reveal" data-name={name.toLowerCase()}>
+  <a class="ph" href={href} tabindex="-1" aria-hidden="true">
     {image
-      ? <Image src={image} alt="" widths={[200, 400]} sizes="(min-width: 768px) 220px, 45vw" loading={eager ? 'eager' : 'lazy'} />
-      : <div class="placeholder" aria-hidden="true">{name}</div>}
-    <span class="name">{name}</span>
+      ? <Image src={image} alt="" widths={[220, 418]} sizes="(min-width: 768px) 240px, 45vw" loading={eager ? 'eager' : 'lazy'} />
+      : <div class="placeholder">{name}</div>}
   </a>
+  <div class="cb">
+    <h3><a href={href}>{name}</a></h3>
+    {description && <p>{description}</p>}
+    <AddButton slug={product.id} name={name} image={image} options={options} />
+  </div>
 </li>
 <style>
-  .card a { display: block; text-decoration: none; color: var(--ink); }
-  .card img, .placeholder {
-    aspect-ratio: 1; width: 100%; object-fit: contain;
-    border: 1px solid var(--zinc-light); border-radius: 4px; background: #fff;
+  .card {
+    display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); overflow: hidden; transition: transform 0.25s var(--ease-out), box-shadow 0.25s;
   }
-  .placeholder {
-    display: grid; place-items: center; padding: 1rem; text-align: center;
-    background: var(--zinc-light); color: var(--muted); font-weight: 800; font-stretch: 75%; font-size: var(--step-1);
-  }
-  .name { display: block; padding-top: 0.5rem; font-weight: 700; font-stretch: 90%; }
-  .card a:hover .name { color: var(--paint-blue); text-decoration: underline; }
-  .card a:hover img { border-color: var(--zinc); }
+  .card:hover { transform: translateY(-4px); box-shadow: var(--lift); }
+  .card[hidden] { display: none; }
+  .ph { display: grid; place-items: center; aspect-ratio: 1; background: #fff; overflow: hidden; }
+  .ph :global(img) { width: 88%; transition: transform 0.5s var(--ease-out); }
+  .card:hover .ph :global(img) { transform: scale(1.07) rotate(-1.5deg); }
+  .placeholder { display: grid; place-items: center; width: 100%; height: 100%; padding: 1rem; text-align: center; background: var(--field); color: var(--muted); font-weight: 800; font-size: 1.2rem; }
+  .cb { display: flex; flex-direction: column; gap: 0.3rem; padding: 0.9rem 0.95rem 1rem; flex: 1; }
+  h3 { font-size: 1rem; margin: 0; letter-spacing: -0.01em; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a::after { content: ''; }
+  h3 a:hover { color: var(--coral); }
+  p { margin: 0 0 0.6rem; font-size: 0.82rem; color: var(--muted); line-height: 1.45; flex: 1;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .cb > :global(.add) { margin-top: auto; }
 </style>

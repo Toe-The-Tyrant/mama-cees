@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
-    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/sora": "^5.3.1",
     "astro": "^7.4.14"
   },
   "devDependencies": {

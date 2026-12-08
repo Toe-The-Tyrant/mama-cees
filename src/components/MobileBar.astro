@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+import { getShop } from '../lib/shop';
+import { whatsappUrl, telUrl } from '../lib/contact';
+interface Props { item?: string }
+const shop = getShop();
+const { item } = Astro.props;
+---
+<div class="mbar" role="region" aria-label="Order and contact">
+  <button type="button" class="mb cart" data-open-cart aria-label="Open your order list">
+    <Icon name="bag" /><span>List</span><span class="count" data-cart-count hidden>0</span>
+  </button>
+  <a class="mb wa" href={whatsappUrl(shop.phone, shop.name, item)} rel="noopener" target="_blank"><Icon name="whatsapp" /><span>WhatsApp</span></a>
+  <a class="mb call" href={telUrl(shop.phone)}><Icon name="phone" /><span>Call</span></a>
+</div>
+<style>
+  .mbar {
+    position: fixed; inset: auto 0 0 0; z-index: 30; display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 0.5rem;
+    padding: 0.5rem max(0.75rem, env(safe-area-inset-left)) calc(0.5rem + env(safe-area-inset-bottom));
+    background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(10px); border-top: 1px solid var(--line);
+  }
+  .mb {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 3rem;
+    border-radius: 999px; border: 0; font: inherit; font-weight: 700; font-size: 0.92rem; text-decoration: none;
+  }
+  .mb :global(svg) { width: 1.25rem; height: 1.25rem; }
+  .cart { background: var(--coral); color: #fff; }
+  .wa { background: var(--wa); color: #fff; }
+  .call { background: var(--navy); color: #fff; }
+  .count {
+    position: absolute; top: -6px; right: 6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px;
+    background: var(--navy); color: #fff; font-size: 0.72rem; display: grid; place-items: center; border: 2px solid #fff;
+  }
+  .count[hidden] { display: none; }
+  @media (min-width: 761px) { .mbar { display: none; } }
+</style>

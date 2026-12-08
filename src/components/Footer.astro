@@ -3,30 +3,41 @@ import Icon from './Icon.astro';
 import { getShop } from '../lib/shop';
 import { telUrl, displayPhone, whatsappUrl } from '../lib/contact';
 import { withBase } from '../lib/url';
+import { CATEGORIES } from '../lib/categories';
 const shop = getShop();
 ---
 <footer class="foot">
-  <div class="zinc"></div>
   <div class="wrap cols">
     <div>
-      <p class="fname">{shop.name}</p>
-      <p>{shop.tagline}.</p>
+      <p class="fname">{shop.name}<span aria-hidden="true">.</span></p>
+      <p class="tl">{shop.tagline}.</p>
     </div>
-    <ul>
-      <li><Icon name="pin" /><a href={withBase('visit/')}>{shop.location}, {shop.town}</a></li>
-      <li><Icon name="clock" />{shop.hoursText}</li>
-      <li><Icon name="phone" /><a href={telUrl(shop.phone)}>{displayPhone(shop.phone)}</a></li>
-      <li><Icon name="whatsapp" /><a href={whatsappUrl(shop.phone, shop.name)} rel="noopener" target="_blank">WhatsApp</a></li>
-    </ul>
+    <div>
+      <p class="fh">Shop</p>
+      <ul>{CATEGORIES.map((c) => <li><a href={withBase(`products/category/${c.slug}/`)}>{c.label}</a></li>)}</ul>
+    </div>
+    <div>
+      <p class="fh">Find us</p>
+      <ul class="ic">
+        <li><Icon name="pin" /><a href={withBase('visit/')}>{shop.location}, {shop.town}</a></li>
+        <li><Icon name="clock" />{shop.hoursText}</li>
+        <li><Icon name="phone" /><a href={telUrl(shop.phone)}>{displayPhone(shop.phone)}</a></li>
+        <li><Icon name="whatsapp" /><a href={whatsappUrl(shop.phone, shop.name)} rel="noopener" target="_blank">WhatsApp</a></li>
+      </ul>
+    </div>
   </div>
 </footer>
 <style>
-  .foot { background: var(--ink); color: #e5e7eb; padding-bottom: 5rem; }
-  @media (min-width: 768px) { .foot { padding-bottom: 1rem; } }
-  .cols { display: grid; gap: 1.5rem; padding-block: 2rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-  .fname { color: var(--sign-yellow); font-weight: 900; font-stretch: 70%; font-size: var(--step-2); margin: 0; }
-  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
-  li { display: flex; gap: 0.6rem; align-items: center; }
-  li :global(svg) { width: 1.2rem; height: 1.2rem; color: var(--sign-yellow); flex: none; }
-  a { color: #fff; }
+  .foot { background: var(--navy); color: #c9d1e0; padding: 3rem 0 6.5rem; margin-top: 2rem; }
+  @media (min-width: 761px) { .foot { padding-bottom: 3rem; } }
+  .cols { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+  .fname { color: #fff; font-weight: 800; font-size: 1.6rem; letter-spacing: -0.03em; margin: 0 0 0.4rem; }
+  .fname span { color: var(--coral); }
+  .tl { font-size: 0.95rem; }
+  .fh { color: #fff; font-weight: 700; margin: 0 0 0.6rem; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.45rem; font-size: 0.92rem; }
+  .ic li { display: flex; gap: 0.6rem; align-items: center; }
+  .ic :global(svg) { width: 1.1rem; height: 1.1rem; color: var(--coral); flex: none; }
+  a { color: #fff; text-decoration: none; }
+  a:hover { text-decoration: underline; text-decoration-color: var(--coral); }
 </style>

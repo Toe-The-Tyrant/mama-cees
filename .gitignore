@@ -3,3 +3,4 @@ dist/
 .astro/
 .superpowers/
 .env
+public/_mockups/

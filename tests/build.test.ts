@@ -145,3 +145,21 @@ describe('Pages CMS config', () => {
     expect(wf).toContain('BASE_PATH');
   });
 });
+
+describe('redesign: chrome', () => {
+  const css = () => fs.readdirSync(path.join(dist, '_astro')).filter((f) => f.endsWith('.css')).map((f) => fs.readFileSync(path.join(dist, '_astro', f), 'utf8')).join('\n');
+  it('header has cart button and search form; body carries shop settings', () => {
+    const html = read('index.html');
+    expect(html).toContain('data-open-cart');
+    expect(html).toContain('data-cart-count');
+    expect(html).toMatch(/<body[^>]*data-shop="Mama Cees"/);
+    expect(html).toMatch(/<body[^>]*data-phone="0549194562"/);
+    expect(html).toMatch(/<form[^>]*action="\/mama-cees\/products\/"/);
+  });
+  it('uses Sora, not Archivo, and respects reduced motion', () => {
+    const c = css();
+    expect(c).toContain('Sora');
+    expect(c).not.toContain('Archivo');
+    expect(c).toContain('prefers-reduced-motion');
+  });
+});

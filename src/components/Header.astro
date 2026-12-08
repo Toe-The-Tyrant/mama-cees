@@ -1,24 +1,61 @@
 ---
+import Icon from './Icon.astro';
 import { getShop } from '../lib/shop';
 import { withBase } from '../lib/url';
 const shop = getShop();
 const path = Astro.url.pathname;
-const isActive = (p: string) => path.startsWith(withBase(p));
+const here = (p: string) => path === withBase(p) || (p === 'products/' && path.startsWith(withBase('products/')));
 ---
-<header class="top">
+<header class="hdr">
   <div class="wrap bar">
-    <a class="brand" href={withBase('')}>{shop.name}</a>
+    <a class="logo" href={withBase('')}>{shop.name}<span aria-hidden="true">.</span></a>
+    <form class="search" role="search" action={withBase('products/')} method="get">
+      <Icon name="search" />
+      <input name="q" type="search" data-search placeholder="Search cement, foam, padlocks…" aria-label="Search products" autocomplete="off" />
+    </form>
     <nav aria-label="Main">
-      <a href={withBase('products/')} aria-current={isActive('products/') ? 'page' : undefined}>Products</a>
-      <a href={withBase('visit/')} aria-current={isActive('visit/') ? 'page' : undefined}>Visit us</a>
+      <a href={withBase('products/')} aria-current={here('products/') ? 'page' : undefined}>Products</a>
+      <a href={withBase('visit/')} aria-current={here('visit/') ? 'page' : undefined}>Visit us</a>
     </nav>
+    <button class="cart-btn" type="button" data-open-cart aria-label="Open your order list">
+      <Icon name="bag" /><span class="count" data-cart-count hidden>0</span>
+    </button>
   </div>
 </header>
 <style>
-  .top { background: var(--paint-blue); color: #fff; }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; }
-  .brand { color: var(--sign-yellow); font-weight: 900; font-stretch: 70%; font-size: var(--step-1); text-decoration: none; }
-  nav { display: flex; gap: 1.25rem; }
-  nav a { color: #fff; text-decoration: none; font-weight: 600; padding-block: 0.75rem; }
-  nav a:hover, nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--sign-yellow); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .hdr { position: sticky; top: 0; z-index: 30; background: rgba(251, 247, 242, 0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: 1rem; min-height: 4.25rem; }
+  .logo { font-weight: 800; font-size: 1.3rem; letter-spacing: -0.03em; color: var(--navy); text-decoration: none; white-space: nowrap; }
+  .logo span { color: var(--coral); }
+  .search {
+    flex: 1; max-width: 30rem; display: flex; align-items: center; gap: 0.55rem;
+    background: var(--field); border: 1px solid var(--line); border-radius: 999px; padding: 0.6rem 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search:focus-within { border-color: var(--navy); box-shadow: 0 0 0 4px rgba(16, 33, 63, 0.08); }
+  .search :global(svg) { width: 18px; height: 18px; color: var(--muted); flex: none; }
+  .search input { border: 0; background: none; outline: 0; width: 100%; font: inherit; font-size: 0.95rem; color: var(--ink); }
+  nav { display: flex; gap: 1.25rem; margin-left: auto; }
+  nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.95rem; padding-block: 0.5rem; background: linear-gradient(var(--coral), var(--coral)) 0 100% / 0 2px no-repeat; transition: background-size 0.25s; }
+  nav a:hover, nav a[aria-current='page'] { background-size: 100% 2px; }
+  .cart-btn {
+    position: relative; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; flex: none;
+    border-radius: 999px; border: 0; background: var(--coral); color: #fff;
+    transition: background-color 0.2s;
+  }
+  .cart-btn:hover { background: var(--coral-dark); }
+  .cart-btn :global(svg) { width: 22px; height: 22px; }
+  .count {
+    position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px;
+    border-radius: 99px; background: var(--navy); color: #fff; font-size: 0.72rem; font-weight: 700;
+    display: grid; place-items: center; line-height: 1;
+  }
+  .count[hidden] { display: none; }
+  :global(.bump) { animation: bump 0.45s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  @keyframes bump { 40% { transform: scale(1.25); } }
+  @media (max-width: 760px) {
+    .search { display: none; }
+    nav { gap: 1rem; }
+    .bar > .cart-btn { display: none; }
+  }
 </style>

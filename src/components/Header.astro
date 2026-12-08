@@ -1,0 +1,24 @@
+---
+import { getShop } from '../lib/shop';
+import { withBase } from '../lib/url';
+const shop = getShop();
+const path = Astro.url.pathname;
+const isActive = (p: string) => path.startsWith(withBase(p));
+---
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href={withBase('')}>{shop.name}</a>
+    <nav aria-label="Main">
+      <a href={withBase('products/')} aria-current={isActive('products/') ? 'page' : undefined}>Products</a>
+      <a href={withBase('visit/')} aria-current={isActive('visit/') ? 'page' : undefined}>Visit us</a>
+    </nav>
+  </div>
+</header>
+<style>
+  .top { background: var(--paint-blue); color: #fff; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.25rem; }
+  .brand { color: var(--sign-yellow); font-weight: 900; font-stretch: 70%; font-size: var(--step-1); text-decoration: none; }
+  nav { display: flex; gap: 1.25rem; }
+  nav a { color: #fff; text-decoration: none; font-weight: 600; padding-block: 0.75rem; }
+  nav a:hover, nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--sign-yellow); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+</style>

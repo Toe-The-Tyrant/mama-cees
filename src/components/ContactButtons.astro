@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro';
+import { getShop } from '../lib/shop';
+import { whatsappUrl, telUrl, displayPhone } from '../lib/contact';
+interface Props { item?: string; askPrice?: boolean }
+const { item, askPrice = false } = Astro.props;
+const shop = getShop();
+const wa = item
+  ? whatsappUrl(shop.phone, shop.name, askPrice ? `${item}. What is the price?` : item)
+  : whatsappUrl(shop.phone, shop.name);
+---
+<div class="btn-row">
+  <a class="btn btn-wa" href={wa} rel="noopener" target="_blank"><Icon name="whatsapp" />{askPrice ? 'Ask for price on WhatsApp' : 'WhatsApp us'}</a>
+  <a class="btn btn-call" href={telUrl(shop.phone)}><Icon name="phone" />Call {displayPhone(shop.phone)}</a>
+</div>

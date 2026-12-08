@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+import { getShop } from '../lib/shop';
+import { whatsappUrl, telUrl } from '../lib/contact';
+interface Props { item?: string }
+const shop = getShop();
+const { item } = Astro.props;
+---
+<div class="sticky" role="region" aria-label="Contact the shop">
+  <a class="btn btn-wa" href={whatsappUrl(shop.phone, shop.name, item)} rel="noopener" target="_blank"><Icon name="whatsapp" />WhatsApp</a>
+  <a class="btn btn-call" href={telUrl(shop.phone)}><Icon name="phone" />Call</a>
+</div>
+<style>
+  .sticky {
+    position: fixed; inset: auto 0 0 0; z-index: 10;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;
+    padding: 0.5rem max(0.75rem, env(safe-area-inset-left)) calc(0.5rem + env(safe-area-inset-bottom));
+    background: #fff; border-top: 1px solid var(--zinc);
+  }
+  @media (min-width: 768px) { .sticky { display: none; } }
+</style>

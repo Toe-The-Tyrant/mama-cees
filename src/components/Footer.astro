@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import { getShop } from '../lib/shop';
+import { telUrl, displayPhone, whatsappUrl } from '../lib/contact';
+import { withBase } from '../lib/url';
+const shop = getShop();
+---
+<footer class="foot">
+  <div class="zinc"></div>
+  <div class="wrap cols">
+    <div>
+      <p class="fname">{shop.name}</p>
+      <p>{shop.tagline}.</p>
+    </div>
+    <ul>
+      <li><Icon name="pin" /><a href={withBase('visit/')}>{shop.location}, {shop.town}</a></li>
+      <li><Icon name="clock" />{shop.hoursText}</li>
+      <li><Icon name="phone" /><a href={telUrl(shop.phone)}>{displayPhone(shop.phone)}</a></li>
+      <li><Icon name="whatsapp" /><a href={whatsappUrl(shop.phone, shop.name)} rel="noopener" target="_blank">WhatsApp</a></li>
+    </ul>
+  </div>
+</footer>
+<style>
+  .foot { background: var(--ink); color: #e5e7eb; padding-bottom: 5rem; }
+  @media (min-width: 768px) { .foot { padding-bottom: 1rem; } }
+  .cols { display: grid; gap: 1.5rem; padding-block: 2rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .fname { color: var(--sign-yellow); font-weight: 900; font-stretch: 70%; font-size: var(--step-2); margin: 0; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; }
+  li { display: flex; gap: 0.6rem; align-items: center; }
+  li :global(svg) { width: 1.2rem; height: 1.2rem; color: var(--sign-yellow); flex: none; }
+  a { color: #fff; }
+</style>

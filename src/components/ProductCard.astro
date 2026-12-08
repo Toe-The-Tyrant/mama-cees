@@ -1,0 +1,30 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../lib/url';
+interface Props { product: CollectionEntry<'products'>; eager?: boolean }
+const { product, eager = false } = Astro.props;
+const { name, image } = product.data;
+---
+<li class="card">
+  <a href={withBase(`products/${product.id}/`)}>
+    {image
+      ? <Image src={image} alt={name} widths={[200, 400]} sizes="(min-width: 768px) 220px, 45vw" loading={eager ? 'eager' : 'lazy'} />
+      : <div class="placeholder" aria-hidden="true">{name}</div>}
+    <span class="name">{name}</span>
+  </a>
+</li>
+<style>
+  .card a { display: block; text-decoration: none; color: var(--ink); }
+  .card img, .placeholder {
+    aspect-ratio: 1; width: 100%; object-fit: contain;
+    border: 1px solid var(--zinc-light); border-radius: 4px; background: #fff;
+  }
+  .placeholder {
+    display: grid; place-items: center; padding: 1rem; text-align: center;
+    background: var(--zinc-light); color: var(--muted); font-weight: 800; font-stretch: 75%; font-size: var(--step-1);
+  }
+  .name { display: block; padding-top: 0.5rem; font-weight: 700; font-stretch: 90%; }
+  .card a:hover .name { color: var(--paint-blue); text-decoration: underline; }
+  .card a:hover img { border-color: var(--zinc); }
+</style>

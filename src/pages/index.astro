@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ContactButtons from '../components/ContactButtons.astro';
+import ProductCard from '../components/ProductCard.astro';
+import Icon from '../components/Icon.astro';
+import { getShop } from '../lib/shop';
+import { CATEGORIES } from '../lib/categories';
+import { withBase } from '../lib/url';
+
+const shop = getShop();
+const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
+const main = products.filter((p) => p.data.main);
+const byCategory = CATEGORIES.map((c) => ({ ...c, items: products.filter((p) => p.data.category === c.slug) }))
+  .filter((c) => c.items.length > 0);
+---
+<Base
+  title={`${shop.name} | Building materials, upholstery supplies and tools in ${shop.town}`}
+  description={`${shop.name} sells cement, roofing sheets, plywood, foam, upholstery leather and fabric, locks and tools at ${shop.location}, ${shop.town}. Call or WhatsApp to order.`}
+>
+  <section class="hero">
+    <div class="zinc"></div>
+    <div class="wrap">
+      <div class="board">
+        <h1>{shop.name}</h1>
+        <p class="tag">{shop.tagline}</p>
+      </div>
+      <div class="info">
+        <p><Icon name="pin" /><span>At <strong>{shop.location}</strong>, {shop.town}</span></p>
+        <p><Icon name="clock" /><span>Open {shop.hoursText}</span></p>
+      </div>
+      <ContactButtons />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2>Most asked for</h2>
+      <ul class="grid">
+        {main.map((p, i) => <ProductCard product={p} eager={i < 4} />)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section all">
+    <div class="wrap">
+      <h2>Everything we sell</h2>
+      <ul class="cats">
+        {byCategory.map((c) => (
+          <li>
+            <a href={withBase(`products/category/${c.slug}/`)}>
+              <h3>{c.label}</h3>
+              <p>{c.items.map((p) => p.data.name).join(', ')}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="more"><a class="btn btn-ghost" href={withBase('products/')}>See all products</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .hero { background: var(--zinc-light); padding-bottom: 2rem; }
+  .board {
+    margin-top: 1.5rem;
+    background: var(--sign-yellow);
+    border: 6px solid var(--paint-blue);
+    outline: 3px solid var(--sign-yellow);
+    outline-offset: -12px;
+    border-radius: 4px;
+    padding: clamp(1.25rem, 5vw, 2.5rem) clamp(1rem, 5vw, 2.5rem);
+    color: var(--paint-blue);
+    text-align: center;
+  }
+  .board h1 {
+    font-size: clamp(3.25rem, 17vw, 8.5rem);
+    font-weight: 900; font-stretch: 62%;
+    line-height: 0.9; letter-spacing: -0.01em; text-transform: uppercase;
+    margin: 0;
+  }
+  .tag { margin: 0.75rem auto 0; font-size: var(--step-1); font-weight: 700; font-stretch: 85%; max-width: none; }
+  .info { margin: 1.25rem 0; display: grid; gap: 0.4rem; }
+  .info p { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0; }
+  .info :global(svg) { width: 1.3rem; height: 1.3rem; color: var(--paint-blue); flex: none; margin-top: 0.15rem; }
+  .all { background: #fff; border-top: 1px solid var(--zinc-light); }
+  .cats { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); column-gap: 2rem; }
+  .cats li { border-top: 2px solid var(--ink); }
+  .cats a { display: block; padding: 0.9rem 0 1rem; text-decoration: none; color: var(--ink); }
+  .cats h3 { margin: 0 0 0.25rem; color: var(--paint-blue); }
+  .cats a:hover h3 { text-decoration: underline; }
+  .cats p { margin: 0; color: var(--muted); font-size: var(--step--1); }
+  .more { margin-top: 1.5rem; }
+</style>

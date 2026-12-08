@@ -18,7 +18,8 @@ beforeAll(() => {
     execSync('npx astro build', {
       cwd: root,
       stdio: 'pipe',
-      env: { ...process.env, SITE_URL: 'https://example.github.io', BASE_PATH: '/mama-cees/' },
+      // Vitest sets process.env.BASE_URL, which would override Astro's base; drop it.
+      env: { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'BASE_URL')), SITE_URL: 'https://example.github.io', BASE_PATH: '/mama-cees/' },
     });
   } finally {
     fs.rmSync(tmpProduct, { force: true });
@@ -76,5 +77,34 @@ describe('product pages', () => {
     const html = read('products/index.html');
     expect(html).toContain('Wheelbarrows');
     expect(html).toContain('Upholstery leather');
+  });
+});
+
+describe('visit page and SEO', () => {
+  it('visit page shows hours, location and a map', () => {
+    const html = read('visit/index.html');
+    expect(html).toContain('Monday to Saturday, 7am to 6pm');
+    expect(html).toContain('Tepa OA bus station');
+    expect(html).toContain('google.com/maps');
+  });
+  it('has a sitemap and robots.txt', () => {
+    expect(fs.existsSync(path.join(dist, 'sitemap-index.xml'))).toBe(true);
+    expect(read('robots.txt')).toContain('https://example.github.io/mama-cees/sitemap-index.xml');
+  });
+  it('home has HardwareStore structured data', () => {
+    expect(read('index.html')).toMatch(/application\/ld\+json[^>]*>[^<]*HardwareStore/);
+  });
+});
+
+describe('base path', () => {
+  it('no internal link or asset escapes the /mama-cees/ base', () => {
+    const files: string[] = [];
+    const walk = (d: string) => fs.readdirSync(d, { withFileTypes: true }).forEach((e) =>
+      e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.html') && files.push(path.join(d, e.name)));
+    walk(dist);
+    const bad = files.flatMap((f) =>
+      [...fs.readFileSync(f, 'utf8').matchAll(/(?:href|src|srcset)="(\/[^"]*)"/g)]
+        .map((m) => m[1]).filter((u) => !u.startsWith('/mama-cees/')).map((u) => `${path.relative(dist, f)}: ${u}`));
+    expect(bad).toEqual([]);
   });
 });

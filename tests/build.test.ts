@@ -180,3 +180,24 @@ describe('redesign: home', () => {
     for (const s of ['cement', 'foam', 'glue']) expect(html).toContain(`data-slug="${s}"`);
   });
 });
+
+describe('redesign: product pages', () => {
+  it('every card on the listing has an Add button; grid is searchable', () => {
+    const html = read('products/index.html');
+    expect(html).toContain('data-search-target');
+    for (const s of productSlugs) expect(html, s).toContain(`data-slug="${s}"`);
+  });
+  it('foam Add carries its options, cement has none', () => {
+    const html = read('products/index.html');
+    const btn = (s: string) => html.match(new RegExp(`<button[^>]*data-slug="${s}"[^>]*>`))![0];
+    expect(btn('foam')).toContain('data-options=');
+    expect(btn('foam')).toContain('1 inch');
+    expect(btn('cement')).not.toContain('data-options');
+  });
+  it('product page works without JS and has Add to order list', () => {
+    const html = read('products/foam/index.html');
+    expect(html).toContain('Ask for price');
+    expect(html).toContain('tel:+233549194562');
+    expect(html).toContain('Add to order list');
+  });
+});

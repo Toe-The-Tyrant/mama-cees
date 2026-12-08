@@ -9,15 +9,18 @@ const { title, description, heading, intro, products, current } = Astro.props;
 <Base title={title} description={description}>
   <section class="section">
     <div class="wrap">
-      <h1>{heading}</h1>
-      <p class="lede">{intro}</p>
+      <p class="eyebrow intro" style="--d:0">{current ? 'Category' : 'Shop'}</p>
+      <h1 class="intro" style="--d:1">{heading}</h1>
+      <p class="lede intro" style="--d:2">{intro}</p>
       <CategoryChips current={current} />
-      <ul class="grid">
+      <p class="none" data-search-empty hidden>Nothing matches that search. Try another word, or ask us on WhatsApp.</p>
+      <ul class="grid" data-search-target>
         {products.map((p, i) => <ProductCard product={p} eager={i < 4} />)}
       </ul>
     </div>
   </section>
 </Base>
 <style>
-  h1 { font-size: var(--step-3); font-stretch: 75%; }
+  h1 { font-size: var(--step-3); }
+  .none { padding: 2rem; text-align: center; background: var(--field); border-radius: var(--radius); color: var(--muted); max-width: none; }
 </style>

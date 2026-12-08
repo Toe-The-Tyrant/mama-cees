@@ -4,18 +4,9 @@ import { withBase } from '../lib/url';
 interface Props { current?: string }
 const { current } = Astro.props;
 ---
-<nav class="chips" aria-label="Product categories">
+<nav class="pills" aria-label="Product categories">
   <a href={withBase('products/')} aria-current={!current ? 'page' : undefined}>All</a>
   {CATEGORIES.map((c) => (
     <a href={withBase(`products/category/${c.slug}/`)} aria-current={current === c.slug ? 'page' : undefined}>{c.label}</a>
   ))}
 </nav>
-<style>
-  .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.75rem; }
-  .chips a {
-    padding: 0.45rem 0.9rem; border: 2px solid var(--paint-blue); border-radius: 999px;
-    color: var(--paint-blue); text-decoration: none; font-weight: 600; font-size: var(--step--1);
-  }
-  .chips a:hover { background: var(--zinc-light); }
-  .chips a[aria-current='page'] { background: var(--paint-blue); color: #fff; }
-</style>

@@ -13,7 +13,8 @@ const embed = `https://maps.google.com/maps?q=${encodeURIComponent(`${shop.locat
   <section class="section">
     <div class="wrap visit">
       <div>
-        <h1>Visit the shop</h1>
+        <p class="eyebrow intro" style="--d:0">Find us</p>
+        <h1 class="intro" style="--d:1">Visit the shop</h1>
         <dl>
           <dt><Icon name="pin" />Where</dt>
           <dd>{shop.location}, {shop.town}, {shop.region} Region</dd>
@@ -31,11 +32,11 @@ const embed = `https://maps.google.com/maps?q=${encodeURIComponent(`${shop.locat
 <style>
   .visit { display: grid; gap: 2rem; }
   @media (min-width: 768px) { .visit { grid-template-columns: 1fr 1fr; align-items: start; } }
-  h1 { font-size: var(--step-3); font-stretch: 75%; }
+  h1 { font-size: var(--step-3); }
   dl { margin: 0 0 1.25rem; }
   dt { display: flex; gap: 0.5rem; align-items: center; font-weight: 800; margin-top: 0.75rem; }
-  dt :global(svg) { width: 1.2rem; height: 1.2rem; color: var(--paint-blue); }
+  dt :global(svg) { width: 1.2rem; height: 1.2rem; color: var(--coral); }
   dd { margin: 0.15rem 0 0 1.7rem; font-size: var(--step-1); }
   .maplink { margin-top: 1rem; }
-  iframe { width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--zinc); border-radius: 4px; }
+  iframe { width: 100%; aspect-ratio: 4 / 3; border: 0; border-radius: var(--radius); box-shadow: var(--lift); }
 </style>

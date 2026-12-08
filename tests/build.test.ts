@@ -201,3 +201,18 @@ describe('redesign: product pages', () => {
     expect(html).toContain('Add to order list');
   });
 });
+
+describe('redesign: cart UI', () => {
+  it('has the cart drawer and option chooser as dialogs, with a send button', () => {
+    const html = read('index.html');
+    expect(html).toMatch(/<dialog[^>]*data-cart-drawer/);
+    expect(html).toMatch(/<dialog[^>]*data-option-chooser/);
+    expect(html).toContain('data-send-order');
+  });
+  it('ships the cart script', () => {
+    const js = fs.readdirSync(path.join(dist, '_astro')).filter((f) => f.endsWith('.js'))
+      .map((f) => fs.readFileSync(path.join(dist, '_astro', f), 'utf8')).join('\n');
+    const inline = read('index.html');
+    expect(js + inline).toContain('mama-cees-cart-v1');
+  });
+});

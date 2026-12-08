@@ -1,0 +1,58 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog class="drawer" data-cart-drawer aria-labelledby="cart-title">
+  <div class="dh">
+    <h2 id="cart-title">Your order list</h2>
+    <button type="button" class="x" data-close aria-label="Close order list">×</button>
+  </div>
+  <ul class="lines" data-cart-lines></ul>
+  <div class="empty" data-cart-empty>
+    <p><b>Your list is empty.</b></p>
+    <p>Tap <b>Add</b> on anything you need, then send the whole list to us on WhatsApp.</p>
+  </div>
+  <div class="df">
+    <p>We'll reply on WhatsApp with today's prices and when your order is ready to collect.</p>
+    <button type="button" class="send" data-send-order disabled><Icon name="whatsapp" />Send order on WhatsApp</button>
+    <button type="button" class="clear" data-clear-cart hidden>Clear list</button>
+  </div>
+</dialog>
+<style>
+  .drawer {
+    position: fixed; inset: 0 0 0 auto; margin: 0; height: 100dvh; max-height: none; width: min(100%, 25rem);
+    border: 0; padding: 0; background: var(--surface); color: var(--ink);
+    display: none; flex-direction: column; box-shadow: -20px 0 60px rgba(16, 33, 63, 0.25);
+  }
+  .drawer[open] { display: flex; animation: slide-in 0.4s var(--ease-out); }
+  .drawer.closing { animation: slide-out 0.25s ease-in forwards; }
+  .drawer::backdrop { background: rgba(16, 33, 63, 0.45); animation: fade 0.3s; }
+  @keyframes slide-in { from { transform: translateX(100%); } }
+  @keyframes slide-out { to { transform: translateX(100%); } }
+  @keyframes fade { from { opacity: 0; } }
+  .dh { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--line); }
+  .dh h2 { margin: 0; font-size: 1.25rem; }
+  .x { border: 0; background: var(--field); width: 2.4rem; height: 2.4rem; border-radius: 999px; font-size: 1.5rem; line-height: 1; color: var(--ink); }
+  .lines { list-style: none; margin: 0; padding: 0.25rem 1.25rem; overflow: auto; flex: 1; }
+  .lines:empty { display: none; }
+  .empty { flex: 1; padding: 2.5rem 1.5rem; text-align: center; color: var(--muted); }
+  .empty[hidden] { display: none; }
+  .df { padding: 1rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: grid; gap: 0.6rem; }
+  .df p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+  .send {
+    display: flex; align-items: center; justify-content: center; gap: 0.6rem; border: 0; border-radius: 16px; padding: 1rem;
+    background: var(--wa); color: #fff; font-weight: 800; font-size: 1.02rem; transition: background-color 0.2s;
+  }
+  .send:hover:not([disabled]) { background: var(--wa-dark); }
+  .send :global(svg) { width: 22px; height: 22px; }
+  .send[disabled] { opacity: 0.45; cursor: not-allowed; }
+  .clear { border: 0; background: none; color: var(--muted); font-size: 0.85rem; text-decoration: underline; justify-self: center; }
+  .clear[hidden] { display: none; }
+  .drawer :global(.line) { display: grid; grid-template-columns: 56px 1fr auto; gap: 0.75rem; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid var(--line); animation: line-in 0.3s var(--ease-out); }
+  @keyframes line-in { from { opacity: 0; transform: translateX(16px); } }
+  .drawer :global(.line img), .drawer :global(.line .noimg) { width: 56px; height: 56px; object-fit: contain; background: var(--field); border-radius: 12px; }
+  .drawer :global(.ln) { font-weight: 700; font-size: 0.93rem; line-height: 1.3; color: var(--ink); text-decoration: none; }
+  .drawer :global(.lo) { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 500; }
+  .drawer :global(.qty) { display: flex; align-items: center; gap: 0.4rem; }
+  .drawer :global(.qty button) { width: 32px; height: 32px; border-radius: 99px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font-size: 1.05rem; line-height: 1; }
+  .drawer :global(.qty b) { min-width: 1.5ch; text-align: center; }
+</style>

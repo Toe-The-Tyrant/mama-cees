@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import CategoryChips from './CategoryChips.astro';
 import ProductCard from './ProductCard.astro';
+import Icon from './Icon.astro';
 interface Props { title: string; description: string; heading: string; intro: string; products: CollectionEntry<'products'>[]; current?: string }
 const { title, description, heading, intro, products, current } = Astro.props;
 ---
@@ -12,6 +13,12 @@ const { title, description, heading, intro, products, current } = Astro.props;
       <p class="eyebrow intro" style="--d:0">{current ? 'Category' : 'Shop'}</p>
       <h1 class="intro" style="--d:1">{heading}</h1>
       <p class="lede intro" style="--d:2">{intro}</p>
+      {!current && (
+        <form class="psearch" role="search" method="get">
+          <Icon name="search" />
+          <input name="q" type="search" data-search placeholder="Search cement, foam, padlocks…" aria-label="Search products" autocomplete="off" />
+        </form>
+      )}
       <CategoryChips current={current} />
       <p class="none" data-search-empty hidden>Nothing matches that search. Try another word, or ask us on WhatsApp.</p>
       <ul class="grid" data-search-target>
@@ -22,5 +29,10 @@ const { title, description, heading, intro, products, current } = Astro.props;
 </Base>
 <style>
   h1 { font-size: var(--step-3); }
+  .psearch { display: none; align-items: center; gap: 0.55rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 0.75rem 1.1rem; margin: 0 0 1rem; }
+  .psearch :global(svg) { width: 20px; height: 20px; color: var(--muted); flex: none; }
+  .psearch input { border: 0; outline: 0; width: 100%; font: inherit; background: none; color: var(--ink); }
+  .psearch:focus-within { border-color: var(--navy); }
+  @media (max-width: 760px) { .psearch { display: flex; } }
   .none { padding: 2rem; text-align: center; background: var(--field); border-radius: var(--radius); color: var(--muted); max-width: none; }
 </style>

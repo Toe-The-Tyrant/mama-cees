@@ -23,7 +23,8 @@ const href = withBase(`products/${product.id}/`);
 <style>
   .card {
     display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line);
-    border-radius: var(--radius); overflow: hidden; transition: transform 0.25s var(--ease-out), box-shadow 0.25s;
+    border-radius: var(--radius); overflow: hidden;
+    transition: opacity 0.6s ease calc(var(--i, 0) * 70ms), transform 0.45s var(--ease-out), box-shadow 0.25s;
   }
   .card:hover { transform: translateY(-4px); box-shadow: var(--lift); }
   .card[hidden] { display: none; }

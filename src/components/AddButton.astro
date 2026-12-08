@@ -13,9 +13,8 @@ const thumb = image ? (await getImage({ src: image, width: 104, format: 'webp' }
   data-name={name}
   data-img={thumb}
   data-options={options.length ? JSON.stringify(options) : undefined}
-  aria-label={`Add ${name} to your order list`}
 >
-  <span class="plus" aria-hidden="true">+</span><span class="lbl">{big ? 'Add to order list' : 'Add'}</span>
+  <span class="plus" aria-hidden="true">+</span><span class="lbl">{big ? 'Add to order list' : 'Add'}</span><span class="sr-only"> {name}</span>
 </button>
 <style>
   .add {
@@ -27,6 +26,6 @@ const thumb = image ? (await getImage({ src: image, width: 104, format: 'webp' }
   .add:hover { background: var(--navy-2); }
   .add:active { transform: scale(0.96); }
   .plus { font-size: 1.15rem; line-height: 1; }
-  .add.in { background: var(--coral); }
+  .add.in { background: var(--coral-ink); }
   .add.big { width: auto; min-height: 3rem; padding: 0.8rem 1.5rem; font-size: 1rem; }
 </style>

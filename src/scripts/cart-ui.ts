@@ -13,6 +13,14 @@ function save() {
   try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch { /* storage blocked: cart lives for this page only */ }
 }
 
+// Only now that the script is running: show cart controls and arm scroll reveals.
+// Anything already on screen is marked shown in the same frame, so nothing flickers.
+document.documentElement.classList.add('cart-ready');
+$$('.reveal').forEach((el) => {
+  const r = el.getBoundingClientRect();
+  if (reduceMotion || (r.top < innerHeight && r.bottom > 0)) el.classList.add('shown');
+});
+
 let cart = load();
 const drawer = $<HTMLDialogElement>('[data-cart-drawer]')!;
 const chooser = $<HTMLDialogElement>('[data-option-chooser]')!;
@@ -35,7 +43,9 @@ function render() {
       </span>
     </li>`).join('');
   $('[data-cart-empty]')!.hidden = n > 0;
-  $<HTMLButtonElement>('[data-send-order]')!.disabled = n === 0;
+  const send = $<HTMLAnchorElement>('[data-send-order]')!;
+  if (n > 0) { send.href = orderUrl(phone, shop, cart); send.setAttribute('aria-disabled', 'false'); }
+  else { send.removeAttribute('href'); send.setAttribute('aria-disabled', 'true'); }
   $('[data-clear-cart]')!.hidden = n === 0;
   $$<HTMLButtonElement>('[data-add]').forEach((b) => {
     const q = cart.filter((l) => l.slug === b.dataset.slug).reduce((a, l) => a + l.qty, 0);
@@ -75,6 +85,8 @@ function add(btn: HTMLElement, option?: string) {
   save();
   render();
   fly(btn);
+  const status = $('[data-cart-status]');
+  if (status) status.textContent = `${btn.dataset.name}${option ? ` (${option})` : ''} added. ${cartCount(cart)} in your order list.`;
 }
 
 let pending: HTMLElement | null = null;
@@ -87,7 +99,9 @@ function choose(btn: HTMLElement) {
   chooser.showModal();
 }
 
+let closeTimer: number | undefined;
 function openDrawer() {
+  clearTimeout(closeTimer);
   drawer.classList.remove('closing');
   if (!drawer.open) drawer.showModal();
 }
@@ -95,16 +109,21 @@ function closeDialog(d: HTMLDialogElement) {
   if (!d.open) return;
   if (d === drawer && !reduceMotion) {
     d.classList.add('closing');
-    setTimeout(() => { d.classList.remove('closing'); d.close(); }, 240);
+    closeTimer = window.setTimeout(() => { d.classList.remove('closing'); d.close(); }, 240);
   } else d.close();
 }
 
 document.addEventListener('click', (e) => {
   const t = (e.target as HTMLElement).closest<HTMLElement>('button, a');
   if (!t) {
-    // click on a dialog's backdrop closes it
+    // A click on the dialog element itself but outside its box is a backdrop click.
     const d = e.target as HTMLElement;
-    if (d === drawer || d === chooser) closeDialog(d as HTMLDialogElement);
+    if (d === drawer || d === chooser) {
+      const r = d.getBoundingClientRect();
+      const me = e as MouseEvent;
+      const outside = me.clientX < r.left || me.clientX > r.right || me.clientY < r.top || me.clientY > r.bottom;
+      if (outside) closeDialog(d as HTMLDialogElement);
+    }
     return;
   }
   if (t.matches('[data-add]')) {
@@ -118,8 +137,8 @@ document.addEventListener('click', (e) => {
     if (line) { cart = setQty(cart, line.key, line.qty + Number(t.dataset.delta)); save(); render(); }
   } else if (t.matches('[data-clear-cart]')) {
     cart = []; save(); render();
-  } else if (t.matches('[data-send-order]') && cart.length) {
-    window.open(orderUrl(phone, shop, cart), '_blank', 'noopener');
+  } else if (t.matches('[data-send-order]') && !cart.length) {
+    e.preventDefault();
   }
 });
 
@@ -134,8 +153,9 @@ drawer.addEventListener('cancel', (e) => { e.preventDefault(); closeDialog(drawe
 // Keep tabs in step
 addEventListener('storage', (e) => { if (e.key === KEY) { cart = load(); render(); } });
 
-// Search: filter in place on listing pages, otherwise the form goes to the products page.
-const target = $('[data-search-target]');
+// Search: filter in place on the all-products page; elsewhere the form goes to that page.
+const onListing = location.pathname.replace(/\/+$/, '') === `${BASE}/products`;
+const target = onListing ? $('[data-search-target]') : null;
 const inputs = $$<HTMLInputElement>('[data-search]');
 function filter(q: string) {
   if (!target) return;
@@ -164,7 +184,7 @@ if ('IntersectionObserver' in window && !reduceMotion) {
   const io = new IntersectionObserver((entries) => entries.forEach((en) => {
     if (en.isIntersecting) { en.target.classList.add('shown'); io.unobserve(en.target); }
   }), { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-  $$('.reveal').forEach((el, i) => { el.style.setProperty('--i', String(i % 6)); io.observe(el); });
+  $$('.reveal:not(.shown)').forEach((el, i) => { el.style.setProperty('--i', String(i % 6)); io.observe(el); });
 } else {
   $$('.reveal').forEach((el) => el.classList.add('shown'));
 }

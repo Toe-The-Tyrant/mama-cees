@@ -3,6 +3,8 @@
   --navy-2: #1a3160;
   --coral: #ff5a4e;
   --coral-dark: #e8443a;
+  --coral-ink: #c8372d; /* coral for small text and filled buttons: 4.9:1 on bg, 5.2:1 with white */
+  --coral-text: #e8443a; /* large headline text: 3.7:1 */
   --bg: #fbf7f2;
   --surface: #ffffff;
   --line: #ece4da;
@@ -47,12 +49,12 @@ h1, h2, h3 { line-height: 1.1; margin: 0 0 0.5em; font-weight: 800; letter-spaci
 h2 { font-size: var(--step-2); }
 h3 { font-size: var(--step-1); letter-spacing: -0.02em; }
 p { margin: 0 0 1em; max-width: 65ch; }
-:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; border-radius: 6px; }
+:focus-visible { outline: 3px solid var(--coral-ink); outline-offset: 3px; border-radius: 6px; }
 
 .wrap { width: min(100% - 2rem, var(--wrap)); margin-inline: auto; }
 .section { padding-block: clamp(2.5rem, 6vw, 4rem); }
 .lede { font-size: 1.08rem; color: var(--muted); line-height: 1.65; }
-.eyebrow { color: var(--coral); font-weight: 600; margin: 0 0 0.4rem; }
+.eyebrow { color: var(--coral-ink); font-weight: 600; margin: 0 0 0.4rem; }
 
 /* Buttons */
 .btn {
@@ -66,7 +68,7 @@ p { margin: 0 0 1em; max-width: 65ch; }
 .btn svg { width: 1.2em; height: 1.2em; flex: none; }
 .btn-dark { background: var(--navy); color: #fff; }
 .btn-dark:hover { background: var(--navy-2); }
-.btn-coral { background: var(--coral); color: #fff; }
+.btn-coral { background: var(--coral-ink); color: #fff; }
 .btn-coral:hover { background: var(--coral-dark); }
 .btn-wa { background: var(--wa); color: #fff; }
 .btn-wa:hover { background: var(--wa-dark); }
@@ -102,10 +104,13 @@ p { margin: 0 0 1em; max-width: 65ch; }
 /* Motion: load-in and scroll reveal */
 .intro { animation: rise 0.8s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 110ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
-.js .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease calc(var(--i, 0) * 70ms), transform 0.6s ease calc(var(--i, 0) * 70ms); }
-.js .reveal.shown { opacity: 1; transform: none; }
+html.cart-ready .reveal:not(.shown) { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease calc(var(--i, 0) * 70ms), transform 0.6s ease calc(var(--i, 0) * 70ms); }
+.reveal { transition: opacity 0.6s ease calc(var(--i, 0) * 70ms), transform 0.6s ease calc(var(--i, 0) * 70ms); }
+/* Cart controls only appear once the cart script is running */
+html:not(.cart-ready) [data-add], html:not(.cart-ready) [data-open-cart] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .js .reveal { opacity: 1; transform: none; }
+  html.cart-ready .reveal:not(.shown) { opacity: 1; transform: none; }
 }

@@ -32,7 +32,6 @@ const jsonLd = JSON.stringify(localBusinessJsonLd(shop, home));
     <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={withBase('sitemap-index.xml')} />
     <meta name="theme-color" content="#10213f" />
-    <script is:inline>document.documentElement.classList.add('js')</script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={shop.name} />
     <meta property="og:title" content={title} />
@@ -45,6 +44,7 @@ const jsonLd = JSON.stringify(localBusinessJsonLd(shop, home));
     <Header />
     <main><slot /></main>
     <Footer />
+    <p class="sr-only" aria-live="polite" data-cart-status></p>
     <MobileBar item={item} />
     <CartDrawer />
     <OptionChooser />

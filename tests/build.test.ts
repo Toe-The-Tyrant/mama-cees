@@ -216,3 +216,27 @@ describe('redesign: cart UI', () => {
     expect(js + inline).toContain('mama-cees-cart-v1');
   });
 });
+
+describe('redesign: review fixes', () => {
+  const css = () => fs.readdirSync(path.join(dist, '_astro')).filter((f) => f.endsWith('.css')).map((f) => fs.readFileSync(path.join(dist, '_astro', f), 'utf8')).join('\n');
+  it('content is not hidden by an inline script before the cart script runs', () => {
+    expect(read('index.html')).not.toMatch(/classList\.add\(['"]js['"]\)/);
+  });
+  it('Add and cart buttons are hidden until the cart script is ready', () => {
+    expect(css()).toMatch(/html:not\(\.cart-ready\)\s*\[data-add\]/);
+  });
+  it('uses an accessible darker coral for small text and fills', () => {
+    expect(css()).toContain('#c8372d');
+  });
+  it('products page has its own search field (for phones)', () => {
+    expect(read('products/index.html')).toMatch(/<main[\s\S]*<input[^>]*data-search[\s>][\s\S]*<\/main>/);
+  });
+  it('send order is a real link (works in in-app browsers)', () => {
+    expect(read('index.html')).toMatch(/<a[^>]*data-send-order/);
+  });
+  it('Add buttons include the product name for screen readers and there is a live status', () => {
+    const html = read('products/index.html');
+    expect(html).toMatch(/data-slug="cement"[^>]*>[\s\S]{0,200}Cement/);
+    expect(html).toContain('data-cart-status');
+  });
+});

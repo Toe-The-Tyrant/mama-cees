@@ -13,7 +13,7 @@ import Icon from './Icon.astro';
   </div>
   <div class="df">
     <p>We'll reply on WhatsApp with today's prices and when your order is ready to collect.</p>
-    <button type="button" class="send" data-send-order disabled><Icon name="whatsapp" />Send order on WhatsApp</button>
+    <a class="send" data-send-order aria-disabled="true" target="_blank" rel="noopener"><Icon name="whatsapp" />Send order on WhatsApp</a>
     <button type="button" class="clear" data-clear-cart hidden>Clear list</button>
   </div>
 </dialog>
@@ -40,11 +40,11 @@ import Icon from './Icon.astro';
   .df p { margin: 0; font-size: 0.85rem; color: var(--muted); }
   .send {
     display: flex; align-items: center; justify-content: center; gap: 0.6rem; border: 0; border-radius: 16px; padding: 1rem;
-    background: var(--wa); color: #fff; font-weight: 800; font-size: 1.02rem; transition: background-color 0.2s;
+    background: var(--wa); color: #fff; font-weight: 800; font-size: 1.02rem; text-decoration: none; transition: background-color 0.2s;
   }
-  .send:hover:not([disabled]) { background: var(--wa-dark); }
+  .send:hover:not([aria-disabled='true']) { background: var(--wa-dark); }
   .send :global(svg) { width: 22px; height: 22px; }
-  .send[disabled] { opacity: 0.45; cursor: not-allowed; }
+  .send[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
   .clear { border: 0; background: none; color: var(--muted); font-size: 0.85rem; text-decoration: underline; justify-self: center; }
   .clear[hidden] { display: none; }
   .drawer :global(.line) { display: grid; grid-template-columns: 56px 1fr auto; gap: 0.75rem; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid var(--line); animation: line-in 0.3s var(--ease-out); }

@@ -28,7 +28,7 @@ You can do all of this from your phone. Changes appear on the website about **2 
 
 ## Change the shop details
 
-Open **Shop details** to change the name, phone number, hours or location, then **Save**.
+Open **Shop details** to change the shop name, the owner's name (shown with her photo), phone number, hours or location, then **Save**.
 If you change the hours, change both hours lines: the one shown on the site and the one for Google.
 
 ## Get the shop on Google Maps (do this once)

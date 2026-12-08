@@ -241,11 +241,13 @@ describe('redesign: review fixes', () => {
   });
 });
 
-describe('meet Mama Cees', () => {
+describe('meet Mama Cee', () => {
   it('home has an owner section with her photo, placed after the main items', () => {
     const html = read('index.html');
-    const meet = html.indexOf('Meet Mama Cees');
+    const meet = html.indexOf('Meet Mama Cee<');
     expect(meet).toBeGreaterThan(html.indexOf('Most asked for'));
-    expect(html).toMatch(/<img(?=[^>]*alt="Mama Cees, the owner, at the shop in Tepa")(?=[^>]*src="\/mama-cees\/_astro\/mama-cees)[^>]*>/);
+    expect(html).toContain('This is Mama Cee, the owner of Mama Cees.');
+    expect(html).toContain('Message Mama Cee<');
+    expect(html).toMatch(/<img(?=[^>]*alt="Mama Cee, the owner of Mama Cees, at the shop in Tepa")(?=[^>]*src="\/mama-cees\/_astro\/mama-cees)[^>]*>/);
   });
 });

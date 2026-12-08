@@ -75,19 +75,19 @@ const cats = CATEGORIES.map((c) => {
     <div class="wrap mg">
       <div class="portrait reveal">
         <div class="pblob" aria-hidden="true"></div>
-        <Image src={mama} alt="Mama Cees, the owner, at the shop in Tepa" widths={[360, 560, 720]} sizes="(min-width: 800px) 420px, 85vw" />
+        <Image src={mama} alt={`${shop.owner}, the owner of ${shop.name}, at the shop in ${shop.town}`} widths={[360, 560, 720]} sizes="(min-width: 800px) 420px, 85vw" />
       </div>
       <div class="mt reveal">
         <p class="eyebrow">The face behind the shop</p>
-        <h2>Meet {shop.name}</h2>
+        <h2>Meet {shop.owner}</h2>
         <p class="lede">
-          This is {shop.name}, the owner. Builders, carpenters and upholsterers come to her shop at {shop.location} for cement, roofing, foam, leather, locks and tools.
+          This is {shop.owner}, the owner of {shop.name}. Builders, carpenters and upholsterers come to her shop at {shop.location} for cement, roofing, foam, leather, locks and tools.
         </p>
         <p class="lede">
           Not sure what your job needs? Send a message and she and her team will help you pick the right things.
         </p>
         <div class="btn-row">
-          <a class="btn btn-wa" href={whatsappUrl(shop.phone, shop.name)} rel="noopener" target="_blank"><Icon name="whatsapp" />Message {shop.name}</a>
+          <a class="btn btn-wa" href={whatsappUrl(shop.phone, shop.name)} rel="noopener" target="_blank"><Icon name="whatsapp" />Message {shop.owner}</a>
           <a class="btn btn-call" href={withBase('visit/')}><Icon name="pin" />Visit the shop</a>
         </div>
       </div>

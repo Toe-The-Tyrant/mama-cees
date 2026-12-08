@@ -60,6 +60,7 @@ content:
     format: json
     fields:
       - { name: name, label: Shop name, type: string, required: true }
+      - { name: owner, label: Owner's name (shown with her photo on the home page), type: string, required: true }
       - { name: tagline, label: What the shop sells (one line), type: string, required: true }
       - { name: phone, label: Phone / WhatsApp number, type: string, required: true }
       - { name: hoursText, label: Opening hours (as shown on the site), type: string, required: true }

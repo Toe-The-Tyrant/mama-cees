@@ -240,3 +240,12 @@ describe('redesign: review fixes', () => {
     expect(html).toContain('data-cart-status');
   });
 });
+
+describe('meet Mama Cees', () => {
+  it('home has an owner section with her photo, placed after the main items', () => {
+    const html = read('index.html');
+    const meet = html.indexOf('Meet Mama Cees');
+    expect(meet).toBeGreaterThan(html.indexOf('Most asked for'));
+    expect(html).toMatch(/<img(?=[^>]*alt="Mama Cees, the owner, at the shop in Tepa")(?=[^>]*src="\/mama-cees\/_astro\/mama-cees)[^>]*>/);
+  });
+});

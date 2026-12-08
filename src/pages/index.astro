@@ -8,6 +8,7 @@ import { getShop } from '../lib/shop';
 import { CATEGORIES } from '../lib/categories';
 import { withBase } from '../lib/url';
 import { telUrl, displayPhone, whatsappUrl } from '../lib/contact';
+import mama from '../assets/mama-cees.jpg';
 
 const shop = getShop();
 const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
@@ -70,6 +71,29 @@ const cats = CATEGORIES.map((c) => {
     </div>
   </section>
 
+  <section class="section meet">
+    <div class="wrap mg">
+      <div class="portrait reveal">
+        <div class="pblob" aria-hidden="true"></div>
+        <Image src={mama} alt="Mama Cees, the owner, at the shop in Tepa" widths={[360, 560, 720]} sizes="(min-width: 800px) 420px, 85vw" />
+      </div>
+      <div class="mt reveal">
+        <p class="eyebrow">The face behind the shop</p>
+        <h2>Meet {shop.name}</h2>
+        <p class="lede">
+          This is {shop.name}, the owner. Builders, carpenters and upholsterers come to her shop at {shop.location} for cement, roofing, foam, leather, locks and tools.
+        </p>
+        <p class="lede">
+          Not sure what your job needs? Send a message and she and her team will help you pick the right things.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-wa" href={whatsappUrl(shop.phone, shop.name)} rel="noopener" target="_blank"><Icon name="whatsapp" />Message {shop.name}</a>
+          <a class="btn btn-call" href={withBase('visit/')}><Icon name="pin" />Visit the shop</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section cats-s">
     <div class="wrap">
       <div class="sec-h reveal"><h2>Shop by category</h2></div>
@@ -90,7 +114,8 @@ const cats = CATEGORIES.map((c) => {
   <section class="section">
     <div class="wrap">
       <div class="band reveal">
-        <div>
+        <Image class="avatar" src={mama} alt="" width={128} height={128} />
+        <div class="bt">
           <h2>Not sure what you need?</h2>
           <p>Send us a message or a photo of the job. We'll tell you what to get and what it costs.</p>
         </div>
@@ -169,5 +194,24 @@ const cats = CATEGORIES.map((c) => {
     background: var(--navy); color: #fff; border-radius: 28px; padding: clamp(1.5rem, 4vw, 2.5rem);
   }
   .band h2 { color: #fff; margin-bottom: 0.4rem; }
+  .band :global(.avatar) { width: 4.5rem; height: 4.5rem; border-radius: 999px; object-fit: cover; object-position: 50% 22%; border: 3px solid var(--coral); flex: none; }
+  .bt { flex: 1 1 18rem; }
+  .meet { overflow: hidden; }
+  .mg { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+  @media (max-width: 800px) { .mg { grid-template-columns: 1fr; } }
+  .portrait { position: relative; max-width: 26rem; width: 100%; margin-inline: auto; }
+  .portrait :global(img) {
+    position: relative; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 18%;
+    border-radius: 32px; transform: rotate(-2deg); box-shadow: 0 30px 60px -25px rgba(16, 33, 63, 0.55);
+    transition: transform 0.5s var(--ease-out);
+  }
+  .portrait:hover :global(img) { transform: rotate(0deg) scale(1.01); }
+  .pblob {
+    position: absolute; inset: 8% -8% -6% 10%; background: var(--coral); opacity: 0.9;
+    border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; animation: morph 11s ease-in-out infinite;
+  }
+  .mt h2 { font-size: var(--step-3); }
+  .mt .lede { max-width: 34rem; }
+  .mt .btn-row { margin-top: 1.5rem; }
   .band p { color: #c9d1e0; margin: 0; }
 </style>

@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import CategoryChips from './CategoryChips.astro';
+import ProductCard from './ProductCard.astro';
+interface Props { title: string; description: string; heading: string; intro: string; products: CollectionEntry<'products'>[]; current?: string }
+const { title, description, heading, intro, products, current } = Astro.props;
+---
+<Base title={title} description={description}>
+  <section class="section">
+    <div class="wrap">
+      <h1>{heading}</h1>
+      <p class="lede">{intro}</p>
+      <CategoryChips current={current} />
+      <ul class="grid">
+        {products.map((p, i) => <ProductCard product={p} eager={i < 4} />)}
+      </ul>
+    </div>
+  </section>
+</Base>
+<style>
+  h1 { font-size: var(--step-3); font-stretch: 75%; }
+</style>

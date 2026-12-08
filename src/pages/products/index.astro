@@ -1,0 +1,18 @@
+---
+import { getCollection } from 'astro:content';
+import ProductList from '../../components/ProductList.astro';
+import { getShop } from '../../lib/shop';
+import { CATEGORIES } from '../../lib/categories';
+const shop = getShop();
+const order = CATEGORIES.map((c) => c.slug as string);
+const products = (await getCollection('products')).sort(
+  (a, b) => order.indexOf(a.data.category) - order.indexOf(b.data.category) || a.data.order - b.data.order,
+);
+---
+<ProductList
+  title={`Products | ${shop.name}, ${shop.town}`}
+  description={`Everything ${shop.name} sells at ${shop.location}, ${shop.town}: building and roofing materials, paint, upholstery supplies, locks, louvres and tools.`}
+  heading="Products"
+  intro="Tap an item to ask about it on WhatsApp or call us. Prices change often, so ask us for today's price."
+  products={products}
+/>

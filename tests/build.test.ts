@@ -49,3 +49,32 @@ describe('home page', () => {
 });
 
 export { read, productSlugs, dist };
+
+describe('product pages', () => {
+  it('every product has a page', () => {
+    expect(productSlugs.length).toBe(42);
+    for (const s of productSlugs) expect(fs.existsSync(path.join(dist, 'products', s, 'index.html')), s).toBe(true);
+  });
+  it('category pages list only their products', () => {
+    const roofing = read('products/category/building-roofing/index.html');
+    expect(roofing).toContain('Roofing sheets');
+    expect(roofing).not.toContain('Padlocks');
+    expect(roofing).toContain('aria-current="page"');
+    for (const c of ['building-roofing', 'painting-finishing', 'upholstery', 'doors-locks', 'windows-glass', 'hand-tools', 'power-tools', 'digging-carrying'])
+      expect(fs.existsSync(path.join(dist, 'products/category', c, 'index.html')), c).toBe(true);
+  });
+  it('foam page shows options and an Ask for price WhatsApp link', () => {
+    const html = read('products/foam/index.html');
+    for (const o of ['3-in-1', '2-in-1', 'Single', '¼ inch', '½ inch', '1 inch', '1½ inches']) expect(html).toContain(o);
+    expect(html).toContain('Ask for price');
+    expect(html).toMatch(/href="https:\/\/wa\.me\/233549194562\?text=[^"]*Foam/);
+  });
+  it('product titles mention Tepa and the shop name', () => {
+    expect(read('products/cement/index.html')).toContain('<title>Cement in Tepa | Mama Cees</title>');
+  });
+  it('listing page shows every product', () => {
+    const html = read('products/index.html');
+    expect(html).toContain('Wheelbarrows');
+    expect(html).toContain('Upholstery leather');
+  });
+});

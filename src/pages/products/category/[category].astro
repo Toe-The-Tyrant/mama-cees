@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import ProductList from '../../../components/ProductList.astro';
+import { getShop } from '../../../lib/shop';
+import { CATEGORIES } from '../../../lib/categories';
+
+export async function getStaticPaths() {
+  const all = await getCollection('products');
+  return CATEGORIES.map((c) => ({
+    params: { category: c.slug },
+    props: { label: c.label, products: all.filter((p) => p.data.category === c.slug).sort((a, b) => a.data.order - b.data.order) },
+  }));
+}
+const { label, products } = Astro.props;
+const { category } = Astro.params;
+const shop = getShop();
+const names = products.map((p) => p.data.name.toLowerCase()).join(', ');
+---
+<ProductList
+  title={`${label} in ${shop.town} | ${shop.name}`}
+  description={`${label} at ${shop.name}, ${shop.location}, ${shop.town}: ${names}. Call or WhatsApp to ask.`}
+  heading={label}
+  intro={products.length ? `${products.length} ${products.length === 1 ? 'item' : 'items'}. Tap one to ask about it.` : 'Nothing here yet. Call or WhatsApp us to ask what we have.'}
+  products={products}
+  current={category}
+/>

@@ -9,7 +9,7 @@ const { name, image } = product.data;
 <li class="card">
   <a href={withBase(`products/${product.id}/`)}>
     {image
-      ? <Image src={image} alt={name} widths={[200, 400]} sizes="(min-width: 768px) 220px, 45vw" loading={eager ? 'eager' : 'lazy'} />
+      ? <Image src={image} alt="" widths={[200, 400]} sizes="(min-width: 768px) 220px, 45vw" loading={eager ? 'eager' : 'lazy'} />
       : <div class="placeholder" aria-hidden="true">{name}</div>}
     <span class="name">{name}</span>
   </a>

@@ -108,3 +108,30 @@ describe('base path', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('Pages CMS config', () => {
+  it('edits products and shop settings with the right fields', async () => {
+    const { parse } = await import('yaml');
+    const cfg = parse(fs.readFileSync(path.join(root, '.pages.yml'), 'utf8'));
+    const products = cfg.content.find((c: any) => c.name === 'products');
+    expect(products.type).toBe('collection');
+    expect(products.path).toBe('src/content/products');
+    const fields = Object.fromEntries(products.fields.map((f: any) => [f.name, f]));
+    expect(Object.keys(fields)).toEqual(expect.arrayContaining(['name', 'category', 'main', 'description', 'options', 'image', 'order']));
+    expect(fields.category.options.values.map((v: any) => v.value)).toEqual([
+      'building-roofing', 'painting-finishing', 'upholstery', 'doors-locks', 'windows-glass', 'hand-tools', 'power-tools', 'digging-carrying',
+    ]);
+    const shop = cfg.content.find((c: any) => c.name === 'shop');
+    expect(shop.type).toBe('file');
+    expect(shop.path).toBe('src/data/shop.json');
+    const media = Array.isArray(cfg.media) ? cfg.media[0] : cfg.media;
+    expect(media.input).toBe('src/assets/products');
+    expect(media.output).toBe('../../assets/products');
+  });
+  it('deploy workflow builds with the repo name as base', () => {
+    const wf = fs.readFileSync(path.join(root, '.github/workflows/deploy.yml'), 'utf8');
+    expect(wf).toContain('npm run build');
+    expect(wf).toContain('actions/deploy-pages');
+    expect(wf).toContain('BASE_PATH');
+  });
+});

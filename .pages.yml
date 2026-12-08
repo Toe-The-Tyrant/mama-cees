@@ -1,0 +1,78 @@
+# Pages CMS (https://app.pagescms.org) — the shop's admin page.
+media:
+  input: src/assets/products
+  output: ../../assets/products
+  extensions: [jpg, jpeg, png, webp]
+
+content:
+  - name: products
+    label: Products
+    type: collection
+    path: src/content/products
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    view:
+      fields: [name, category, main]
+      primary: name
+      sort: [name]
+    fields:
+      - name: name
+        label: Product name
+        type: string
+        required: true
+      - name: category
+        label: Category
+        type: select
+        required: true
+        options:
+          values:
+            - { value: building-roofing, label: "Building & roofing" }
+            - { value: painting-finishing, label: "Painting & finishing" }
+            - { value: upholstery, label: "Upholstery" }
+            - { value: doors-locks, label: "Doors & locks" }
+            - { value: windows-glass, label: "Windows & glass" }
+            - { value: hand-tools, label: "Hand tools" }
+            - { value: power-tools, label: "Drilling, sanding & heating" }
+            - { value: digging-carrying, label: "Digging & carrying" }
+      - name: main
+        label: Show on the home page ("Most asked for")
+        type: boolean
+        default: false
+      - name: description
+        label: Short description
+        type: text
+      - name: options
+        label: Sizes or types (one per line, e.g. 1 inch)
+        type: string
+        list: true
+      - name: image
+        label: Photo
+        type: image
+      - name: order
+        label: Position in lists (smaller numbers show first)
+        type: number
+        default: 100
+
+  - name: shop
+    label: Shop details
+    type: file
+    path: src/data/shop.json
+    format: json
+    fields:
+      - { name: name, label: Shop name, type: string, required: true }
+      - { name: tagline, label: What the shop sells (one line), type: string, required: true }
+      - { name: phone, label: Phone / WhatsApp number, type: string, required: true }
+      - { name: hoursText, label: Opening hours (as shown on the site), type: string, required: true }
+      - name: hours
+        label: Opening hours for Google (keep in step with the line above)
+        type: object
+        list: true
+        fields:
+          - { name: days, label: Days, type: string, list: true }
+          - { name: opens, label: Opens (24h, e.g. 07:00), type: string }
+          - { name: closes, label: Closes (24h, e.g. 18:00), type: string }
+      - { name: location, label: Where the shop is, type: string, required: true }
+      - { name: town, label: Town, type: string, required: true }
+      - { name: region, label: Region, type: string }
+      - { name: country, label: Country code, type: string }
+      - { name: mapUrl, label: Google Maps link, type: string }

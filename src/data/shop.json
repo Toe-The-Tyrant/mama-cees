@@ -1,0 +1,12 @@
+{
+  "name": "Mama Cees",
+  "tagline": "Building materials, upholstery supplies and tools",
+  "phone": "0549194562",
+  "hoursText": "Monday to Saturday, 7am to 6pm",
+  "hours": [{ "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "07:00", "closes": "18:00" }],
+  "location": "Tepa OA bus station",
+  "town": "Tepa",
+  "region": "Ashanti",
+  "country": "GH",
+  "mapUrl": "https://www.google.com/maps/search/?api=1&query=Tepa+OA+bus+station%2C+Ghana"
+}

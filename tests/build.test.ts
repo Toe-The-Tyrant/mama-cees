@@ -13,7 +13,7 @@ const productSlugs = fs
   .map((f) => f.replace(/\.md$/, ''));
 
 beforeAll(() => {
-  fs.writeFileSync(tmpProduct, '---\nname: "Test No Photo"\ncategory: hand-tools\n---\n');
+  fs.writeFileSync(tmpProduct, '---\nname: "Test No Photo"\ncategory: hand-tools\nmain:\ndescription:\noptions:\nimage:\norder:\n---\n');
   try {
     execSync('npx astro build', {
       cwd: root,
@@ -93,6 +93,16 @@ describe('visit page and SEO', () => {
   });
   it('home has HardwareStore structured data', () => {
     expect(read('index.html')).toMatch(/application\/ld\+json[^>]*>[^<]*HardwareStore/);
+  });
+});
+
+describe('review fixes', () => {
+  it('visit page does not hard-code closing days', () => {
+    expect(read('visit/index.html')).not.toContain('Closed on Sunday');
+  });
+  it('product pages have an absolute og:image for WhatsApp previews', () => {
+    expect(read('products/foam/index.html')).toMatch(/<meta property="og:image" content="https:\/\/example\.github\.io\/mama-cees\/_astro\/[^"]+"/);
+    expect(read('index.html')).toMatch(/<meta property="og:image" content="https:\/\/example\.github\.io\/mama-cees\//);
   });
 });
 
